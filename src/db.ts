@@ -30,3 +30,19 @@ export async function load(db: SQLiteDatabase) {
   return { products, categories, suppliers, movements };
 }
 export type Data = Awaited<ReturnType<typeof load>>;
+
+export type Tx = { id: number; kind: 'in' | 'out'; category: string; amount: number; note: string; at: string };
+export type Client = { id: number; name: string; balance: number };
+export async function migrateMoney(db: SQLiteDatabase) {
+  await migrate(db);
+  await db.execAsync(`CREATE TABLE IF NOT EXISTS txs(id INTEGER PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN('in','out')), category TEXT NOT NULL,
+    amount INTEGER NOT NULL CHECK(amount>0), note TEXT NOT NULL DEFAULT '', at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+  CREATE TABLE IF NOT EXISTS clients(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+  CREATE TABLE IF NOT EXISTS debts(id INTEGER PRIMARY KEY, client_id INTEGER NOT NULL REFERENCES clients, amount INTEGER NOT NULL, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`);
+}
+export async function loadAll(db: SQLiteDatabase) {
+  return { ...(await load(db)),
+    txs: await db.getAllAsync<Tx>(`SELECT id,kind,category,amount,note,datetime(at,'localtime') at FROM txs ORDER BY id DESC`),
+    clients: await db.getAllAsync<Client>(`SELECT c.id,c.name,COALESCE(SUM(d.amount),0) balance FROM clients c LEFT JOIN debts d ON d.client_id=c.id GROUP BY c.id ORDER BY c.name`) };
+}
+export type All = Awaited<ReturnType<typeof loadAll>>;
