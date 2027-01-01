@@ -1,0 +1,4 @@
+{"expo":{"name":"Negocios","slug":"negocios","version":"1.0.0","orientation":"portrait","userInterfaceStyle":"light",
+"android":{"package":"com.jesusdavidrangel.negocios","allowBackup":false},
+"ios":{"bundleIdentifier":"com.jesusdavidrangel.negocios"},
+"plugins":["expo-sqlite","expo-font",["expo-build-properties",{"android":{"enableMinifyInReleaseBuilds":true,"enableShrinkResourcesInReleaseBuilds":true}}]]}}
